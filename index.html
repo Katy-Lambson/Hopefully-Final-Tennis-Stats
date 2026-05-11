@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Phillips Academy Girls' Varsity A Tennis Statistics</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;min-height:100vh}
+.app{padding:1.5rem 1rem;max-width:1000px;margin:0 auto}
+h1{font-size:20px;font-weight:500;text-align:center;margin-bottom:4px}
+.subtitle{font-size:13px;color:#666;text-align:center;margin-bottom:1.5rem}
+.main-tabs{display:flex;gap:8px;margin-bottom:1.5rem;border-bottom:1px solid #ddd}
+.main-tab{padding:8px 18px;font-size:14px;cursor:pointer;border:none;background:none;color:#666;border-bottom:2px solid transparent;margin-bottom:-1px}
+.main-tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a;font-weight:500}
+.section{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input{height:36px;padding:0 10px;border:1px solid #ccc;border-radius:8px;font-size:14px;background:#fff;color:#1a1a1a;flex:1;min-width:120px}
+input:focus{outline:none;box-shadow:0 0 0 2px #ccc}
+button{height:36px;padding:0 14px;border:1px solid #ccc;border-radius:8px;font-size:14px;cursor:pointer;background:#fff;color:#1a1a1a;white-space:nowrap}
+button:hover{background:#f5f5f5}
+button:active{transform:scale(0.98)}
+.btn-danger{color:#c0392b;border-color:#f5c6c6}
+.btn-primary{background:#1a1a1a;color:#fff;border-color:transparent}
+.btn-primary:hover{opacity:0.85;background:#1a1a1a}
+.season-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.season-tab{padding:6px 14px;font-size:13px;cursor:pointer;border:1px solid #ccc;border-radius:8px;background:#fff;color:#666}
+.season-tab.active{background:#f0f0ee;color:#1a1a1a;font-weight:500;border-color:#999}
+.player-row{padding:12px 0;border-bottom:1px solid #eee}
+.player-row:last-child{border-bottom:none}
+.player-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.player-name{font-size:14px;font-weight:500}
+.controls-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ctrl-box{background:#f9f9f7;border-radius:8px;padding:10px 12px}
+.ctrl-label{font-size:11px;font-weight:500;color:#888;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em}
+.ctrl-row{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.ctrl-row:last-child{margin-bottom:0}
+.ctrl-type{font-size:12px;color:#666;width:48px}
+.win-ctrl{display:flex;align-items:center;gap:4px}
+.win-ctrl span{font-size:14px;font-weight:500;min-width:24px;text-align:center}
+.win-btn{height:26px;width:26px;padding:0;border-radius:50%;font-size:15px;display:flex;align-items:center;justify-content:center;border:1px solid #ccc;background:#fff}
+.win-btn.loss{border-color:#f5c6c6;color:#c0392b}
+.win-btn.win-plus{border-color:#c6e6c6;color:#27ae60}
+.win-btn.loss-plus{border-color:#f5c6c6;color:#c0392b}
+.record{font-size:12px;color:#888;font-weight:500}
+.record span.w{color:#27ae60}
+.record span.l{color:#c0392b}
+.section-title{font-size:14px;font-weight:500;margin-bottom:1rem;color:#666}
+.grid-header{display:grid;grid-template-columns:150px repeat(6,1fr);gap:4px;padding:0 0 8px;border-bottom:1px solid #ddd;font-size:11px;color:#888;font-weight:500;text-align:center}
+.grid-header div:first-child{text-align:left}
+.grid-row{display:grid;grid-template-columns:150px repeat(6,1fr);gap:4px;align-items:center;padding:9px 0;border-bottom:1px solid #eee;font-size:13px;text-align:center}
+.grid-row:last-child{border-bottom:none}
+.grid-row div:first-child{text-align:left;font-weight:500}
+.stat{text-align:center}
+.w{color:#27ae60;font-weight:500}
+.l{color:#c0392b;font-weight:500}
+.total-col{font-weight:500;background:#f5f5f3;border-radius:4px;padding:2px 4px}
+.empty{color:#888;font-size:14px;text-align:center;padding:2rem}
+.grad-group{margin-bottom:1.5rem}
+.grad-label{font-size:13px;font-weight:500;color:#888;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #eee}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Phillips Academy Girls' Varsity A Tennis Statistics</h1>
+  <p class="subtitle">Roster &amp; win/loss tracker</p>
+
+  <div class="main-tabs">
+    <button class="main-tab active" data-tab="roster">Roster</button>
+    <button class="main-tab" data-tab="stats">Season stats</button>
+    <button class="main-tab" data-tab="career">Career totals</button>
+  </div>
+
+  <div id="tab-roster">
+    <div class="section">
+      <p class="section-title">Add player</p>
+      <div class="row">
+        <input id="inp-name" type="text" placeholder="First Last" />
+        <input id="inp-grad" type="text" placeholder="Grad year (e.g. 2027)" style="max-width:180px;flex:none"/>
+        <input id="inp-season" type="text" placeholder="Season (e.g. Spring 2025)" style="max-width:200px;flex:none"/>
+        <button class="btn-primary" id="btn-add">+ Add</button>
+      </div>
+    </div>
+    <div class="section">
+      <div id="season-tabs-roster" class="season-tabs"></div>
+      <div id="roster-list"></div>
+    </div>
+  </div>
+
+  <div id="tab-stats" style="display:none">
+    <div class="section">
+      <div id="season-tabs-stats" class="season-tabs"></div>
+      <div id="stats-list"></div>
+    </div>
+  </div>
+
+  <div id="tab-career" style="display:none">
+    <div class="section">
+      <div class="grid-header">
+        <div>Player</div>
+        <div>S-W</div><div>S-L</div>
+        <div>D-W</div><div>D-L</div>
+        <div>Total W</div><div>Total L</div>
+      </div>
+      <div id="career-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var data = JSON.parse(localStorage.getItem('tennis_data') || '{}');
+var activeSeason = null;
+var activeStatsSeason = null;
+
+function save() { localStorage.setItem('tennis_data', JSON.stringify(data)); }
+
+function lastName(name) {
+  var p = name.trim().split(' ');
+  return p.length > 1 ? p[p.length-1].toLowerCase() : name.toLowerCase();
+}
+
+function getSeasons() {
+  var s = {};
+  Object.values(data).forEach(function(p){ s[p.season] = 1; });
+  return Object.keys(s).sort();
+}
+
+function sortPlayers(entries) {
+  return entries.sort(function(a,b){
+    var gyA = parseInt(a[1].gradYear)||9999, gyB = parseInt(b[1].gradYear)||9999;
+    if (gyA !== gyB) return gyA - gyB;
+    return lastName(a[1].name).localeCompare(lastName(b[1].name));
+  });
+}
+
+function groupByGrad(entries) {
+  var g = {};
+  sortPlayers(entries.slice()).forEach(function(e){
+    var k = e[1].gradYear || 'Unknown';
+    if (!g[k]) g[k] = [];
+    g[k].push(e);
+  });
+  return g;
+}
+
+function migrate(p) {
+  if (!p.singlesW) p.singlesW = p.singles || 0;
+  if (!p.singlesL) p.singlesL = 0;
+  if (!p.doublesW) p.doublesW = p.doubles || 0;
+  if (!p.doublesL) p.doublesL = 0;
+  return p;
+}
+
+document.getElementById('btn-add').addEventListener('click', function(){
+  var name = document.getElementById('inp-name').value.trim();
+  var gradYear = document.getElementById('inp-grad').value.trim();
+  var season = document.getElementById('inp-season').value.trim();
+  if (!name || !season || !gradYear) { alert('Please enter name, graduation year, and season.'); return; }
+  var id = Date.now().toString();
+  data[id] = { name:name, gradYear:gradYear, season:season, singlesW:0, singlesL:0, doublesW:0, doublesL:0 };
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-grad').value = '';
+  document.getElementById('inp-season').value = '';
+  if (!activeSeason) activeSeason = season;
+  save(); render();
+});
+
+document.querySelectorAll('.main-tab').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.main-tab').forEach(function(t){ t.classList.remove('active'); });
+    btn.classList.add('active');
+    var tab = btn.getAttribute('data-tab');
+    ['roster','stats','career'].forEach(function(t){
+      document.getElementById('tab-'+t).style.display = t===tab?'block':'none';
+    });
+  });
+});
+
+document.getElementById('season-tabs-roster').addEventListener('click', function(e){
+  var btn = e.target.closest('.season-tab');
+  if (!btn) return;
+  activeSeason = btn.getAttribute('data-season');
+  renderRoster();
+});
+
+document.getElementById('season-tabs-stats').addEventListener('click', function(e){
+  var btn = e.target.closest('.season-tab');
+  if (!btn) return;
+  activeStatsSeason = btn.getAttribute('data-season');
+  renderStats();
+});
+
+document.getElementById('roster-list').addEventListener('click', function(e){
+  var btn = e.target.closest('button');
+  if (!btn) return;
+  var id = btn.getAttribute('data-id');
+  var action = btn.getAttribute('data-action');
+  if (!id || !action || !data[id]) return;
+  migrate(data[id]);
+  if (action === 'remove') {
+    if (!confirm('Remove ' + data[id].name + '?')) return;
+    delete data[id];
+  } else if (action === 'sw+') { data[id].singlesW++;
+  } else if (action === 'sw-') { data[id].singlesW = Math.max(0, data[id].singlesW-1);
+  } else if (action === 'sl+') { data[id].singlesL++;
+  } else if (action === 'sl-') { data[id].singlesL = Math.max(0, data[id].singlesL-1);
+  } else if (action === 'dw+') { data[id].doublesW++;
+  } else if (action === 'dw-') { data[id].doublesW = Math.max(0, data[id].doublesW-1);
+  } else if (action === 'dl+') { data[id].doublesL++;
+  } else if (action === 'dl-') { data[id].doublesL = Math.max(0, data[id].doublesL-1);
+  }
+  save(); render();
+});
+
+function renderSeasonTabs(containerId, current, setFn) {
+  var seasons = getSeasons();
+  var el = document.getElementById(containerId);
+  if (!seasons.length) { el.innerHTML = ''; return; }
+  if (!current || seasons.indexOf(current) === -1) { current = seasons[seasons.length-1]; setFn(current); }
+  el.innerHTML = seasons.map(function(s){
+    return '<button class="season-tab'+(s===current?' active':'')+'" data-season="'+s+'">'+s+'</button>';
+  }).join('');
+}
+
+function render() { renderRoster(); renderStats(); renderCareer(); }
+
+function ctrlRow(id, label, wKey, lKey, wVal, lVal) {
+  return '<div class="ctrl-row">' +
+    '<span class="ctrl-type">'+label+'</span>' +
+    '<div class="win-ctrl">' +
+      '<button class="win-btn" data-id="'+id+'" data-action="'+wKey+'-">−</button>' +
+      '<span class="w">'+wVal+'</span>' +
+      '<button class="win-btn win-plus" data-id="'+id+'" data-action="'+wKey+'+">+</button>' +
+    '</div>' +
+    '<span style="font-size:11px;color:#bbb;margin:0 4px">W</span>' +
+    '<div class="win-ctrl">' +
+      '<button class="win-btn loss" data-id="'+id+'" data-action="'+lKey+'-">−</button>' +
+      '<span class="l">'+lVal+'</span>' +
+      '<button class="win-btn loss-plus" data-id="'+id+'" data-action="'+lKey+'+">+</button>' +
+    '</div>' +
+    '<span style="font-size:11px;color:#bbb;margin:0 4px">L</span>' +
+  '</div>';
+}
+
+function renderRoster() {
+  renderSeasonTabs('season-tabs-roster', activeSeason, function(s){ activeSeason=s; });
+  var el = document.getElementById('roster-list');
+  var seasons = getSeasons();
+  if (!seasons.length) { el.innerHTML = '<p class="empty">No players yet. Add one above.</p>'; return; }
+  var cur = activeSeason || seasons[seasons.length-1];
+  var players = Object.entries(data).filter(function(e){ return e[1].season===cur; });
+  if (!players.length) { el.innerHTML = '<p class="empty">No players for this season.</p>'; return; }
+  var grouped = groupByGrad(players);
+  var years = Object.keys(grouped).sort(function(a,b){ return parseInt(a)-parseInt(b); });
+  el.innerHTML = years.map(function(yr){
+    return '<div class="grad-group"><p class="grad-label">Class of '+yr+'</p>' +
+      grouped[yr].map(function(e){
+        var id=e[0], p=migrate(e[1]);
+        var sw=p.singlesW, sl=p.singlesL, dw=p.doublesW, dl=p.doublesL;
+        return '<div class="player-row">' +
+          '<div class="player-header">' +
+            '<span class="player-name">'+p.name+'</span>' +
+            '<button class="btn-danger" data-id="'+id+'" data-action="remove">Remove</button>' +
+          '</div>' +
+          '<div class="controls-grid">' +
+            '<div class="ctrl-box">' +
+              '<div class="ctrl-label">Singles &nbsp;<span class="w">'+sw+'</span>–<span class="l">'+sl+'</span></div>' +
+              ctrlRow(id,'Wins','sw','sl',sw,sl) +
+            '</div>' +
+            '<div class="ctrl-box">' +
+              '<div class="ctrl-label">Doubles &nbsp;<span class="w">'+dw+'</span>–<span class="l">'+dl+'</span></div>' +
+              ctrlRow(id,'Wins','dw','dl',dw,dl) +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+  }).join('');
+}
+
+function statsGridHeader() {
+  return '<div class="grid-header"><div>Player</div><div>S-W</div><div>S-L</div><div>D-W</div><div>D-L</div><div>Total W</div><div>Total L</div></div>';
+}
+
+function statsGridRow(name, sw, sl, dw, dl) {
+  return '<div class="grid-row">' +
+    '<div>'+name+'</div>' +
+    '<div class="w">'+sw+'</div><div class="l">'+sl+'</div>' +
+    '<div class="w">'+dw+'</div><div class="l">'+dl+'</div>' +
+    '<div class="total-col w">'+(sw+dw)+'</div>' +
+    '<div class="total-col l">'+(sl+dl)+'</div>' +
+  '</div>';
+}
+
+function renderStats() {
+  renderSeasonTabs('season-tabs-stats', activeStatsSeason, function(s){ activeStatsSeason=s; });
+  var el = document.getElementById('stats-list');
+  var seasons = getSeasons();
+  if (!seasons.length) { el.innerHTML = '<p class="empty">No players added yet.</p>'; return; }
+  var cur = activeStatsSeason || seasons[seasons.length-1];
+  var players = Object.entries(data).filter(function(e){ return e[1].season===cur; });
+  if (!players.length) { el.innerHTML = '<p class="empty">No players for this season.</p>'; return; }
+  var grouped = groupByGrad(players);
+  var years = Object.keys(grouped).sort(function(a,b){ return parseInt(a)-parseInt(b); });
+  el.innerHTML = years.map(function(yr){
+    return '<div class="grad-group"><p class="grad-label">Class of '+yr+'</p>' +
+      statsGridHeader() +
+      grouped[yr].map(function(e){
+        var p=migrate(e[1]);
+        return statsGridRow(p.name, p.singlesW, p.singlesL, p.doublesW, p.doublesL);
+      }).join('') +
+    '</div>';
+  }).join('');
+}
+
+function renderCareer() {
+  var el = document.getElementById('career-list');
+  var byKey = {};
+  Object.values(data).forEach(function(p){
+    migrate(p);
+    var k = p.name+'|'+(p.gradYear||'');
+    if (!byKey[k]) byKey[k] = { name:p.name, gradYear:p.gradYear||'', singlesW:0, singlesL:0, doublesW:0, doublesL:0 };
+    byKey[k].singlesW += p.singlesW; byKey[k].singlesL += p.singlesL;
+    byKey[k].doublesW += p.doublesW; byKey[k].doublesL += p.doublesL;
+  });
+  var players = Object.values(byKey);
+  if (!players.length) { el.innerHTML = '<p class="empty">No players added yet.</p>'; return; }
+  players.sort(function(a,b){
+    var gyA=parseInt(a.gradYear)||9999, gyB=parseInt(b.gradYear)||9999;
+    if (gyA!==gyB) return gyA-gyB;
+    return lastName(a.name).localeCompare(lastName(b.name));
+  });
+  var grouped = {};
+  players.forEach(function(p){ var yr=p.gradYear||'Unknown'; if(!grouped[yr]) grouped[yr]=[]; grouped[yr].push(p); });
+  var years = Object.keys(grouped).sort(function(a,b){ return parseInt(a)-parseInt(b); });
+  el.innerHTML = years.map(function(yr){
+    return '<div class="grad-group"><p class="grad-label">Class of '+yr+'</p>' +
+      statsGridHeader() +
+      grouped[yr].map(function(p){
+        return statsGridRow(p.name, p.singlesW, p.singlesL, p.doublesW, p.doublesL);
+      }).join('') +
+    '</div>';
+  }).join('');
+}
+
+render();
+</script>
+</body>
+</html>
